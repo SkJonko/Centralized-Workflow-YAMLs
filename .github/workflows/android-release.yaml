@@ -113,7 +113,9 @@ jobs:
             -p:TargetFrameworks=net10.0-android36.0 \
             -p:AndroidSigningKeyAlias="${{ secrets.KEY_ALIAS }}" \
             -p:AndroidSigningKeyPass="${{ secrets.KEY_PASSWORD }}" \
-            -p:AndroidSigningStorePass="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -p:AndroidSigningStorePass="${{ secrets.KEY_PASSWORD }}" \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="${{ secrets.KEYSTORE_PASSWORD }}" \
             -p:ApplicationVersion="${VERSION_CODE}" \
             -p:AndroidSigningStore="$KEYSTORE_PATH" \
             -p:ApplicationDisplayVersion="${VERSION_DISPLAY}"
