@@ -115,7 +115,7 @@ jobs:
             -p:AndroidSigningKeyPass="${{ secrets.KEY_PASSWORD }}" \
             -p:AndroidSigningStorePass="${{ secrets.KEY_PASSWORD }}" \
             -p:AndroidKeyStore=true \
-            -p:AndroidSigningKeyStore="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -p:AndroidSigningKeyStore="$KEYSTORE_PATH" \
             -p:ApplicationVersion="${VERSION_CODE}" \
             -p:AndroidSigningStore="$KEYSTORE_PATH" \
             -p:ApplicationDisplayVersion="${VERSION_DISPLAY}"
