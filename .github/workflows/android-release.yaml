@@ -136,15 +136,15 @@ jobs:
             exit 1
           fi
           
-          # Verify APK is signed
+          # Verify APK is signed (v1/v2/v3)
           echo "Verifying APK signature..."
-          jarsigner -verify -verbose "$APK_PATH" > /tmp/signature_info.txt 2>&1
-          cat /tmp/signature_info.txt
-          
-          if ! grep -q "jar verified" /tmp/signature_info.txt; then
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          if ! "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" > /tmp/signature_info.txt 2>&1; then
+            cat /tmp/signature_info.txt
             echo "⚠️ WARNING: APK signature verification failed or APK is not signed!"
             exit 1
           fi
+          cat /tmp/signature_info.txt
           
           # Get APK hash for comparison
           echo "APK SHA256: $(sha256sum "$APK_PATH")"
