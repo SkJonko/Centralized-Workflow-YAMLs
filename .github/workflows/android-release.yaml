@@ -8,7 +8,7 @@ on:
         type: string
         default: 'src/myApp/myApp.csproj'
       version_name:
-        description: 'Version name (e.g. 1.0) the last integer will be automatically incremented based on the pipeline build number'
+        description: 'Version name (e.g. 1.0). The UTC build date and time are appended automatically (e.g. 1.0.261219.1430)'
         required: true
         type: string
         default: '1.0'
@@ -119,18 +119,24 @@ jobs:
           echo "✓ Keystore SHA256: $keystore_hash"
           echo "✓ Keystore verified - key alias and credentials are correct"
 
+      # Based on the UTC build time, not github.run_number: that counter is separate for each
+      # caller workflow, so a production build could get a lower version code than a pre-release
+      # and Android would refuse to install it as an update.
       - name: Set version variables
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
         run: |
-          buildNumber=${{ github.run_number }}
-          version="${{ inputs.version_name }}"
+          now=$(date -u +%s)
 
-          versionCode=$((10000 + buildNumber))
+          # yy + day of year + HHmm, e.g. 263531430. Stays below the Google Play limit (2100000000)
+          versionCode=$(date -u -d "@$now" +%y%j%H%M)
+          # <version>.yyMMdd.HHmm, e.g. 1.0.261219.1430
+          versionDisplay="${VERSION_NAME}.$(date -u -d "@$now" +%y%m%d.%H%M)"
 
-          echo "Build Number: $buildNumber"
-          echo "Version: $version"
+          echo "Version: $versionDisplay"
           echo "Version Code: $versionCode"
 
-          echo "VERSION_DISPLAY=${version}.${buildNumber}" >> "$GITHUB_ENV"
+          echo "VERSION_DISPLAY=${versionDisplay}" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${versionCode}" >> "$GITHUB_ENV"
 
       - name: Build signed APK

@@ -81,8 +81,7 @@ The **android-release.yaml** workflow is a reusable GitHub Actions template for 
 | Name             | Type    | Required | Default                  | Description                                      |
 |------------------|---------|----------|--------------------------|--------------------------------------------------|
 | `project_path`   | string  | Yes      | `src/myApp/myApp.csproj` | Path to the MAUI project file.                   |
-| `version_name`   | string  | Yes      | `1.0.0`                  | Application version name (e.g., 1.0.0).         |
-| `version_code`   | string  | Yes      | `1`                      | Application version code (numeric increment).    |
+| `version_name`   | string  | Yes      | `1.0`                    | Version prefix (e.g., 1.0). The build date and time are appended, see [Versioning](#versioning). |
 | `release_title`  | string  | Yes      | `MyApp Release`          | Title/name of the release.                       |
 | `create_github_release` | boolean | No | `true`                  | `true` creates a stable GitHub release, `false` creates a GitHub pre-release tagged `v<version>-pre`. The APK/AAB are attached in both cases. |
 | `publish_to_firebase` | boolean | No   | `false`                  | Also publish the APK to Firebase App Distribution, in addition to the GitHub release/pre-release. |
@@ -99,6 +98,21 @@ The **android-release.yaml** workflow is a reusable GitHub Actions template for 
 | `KEYSTORE_PASSWORD` | Yes      | Password for the keystore file.                    |
 | `KEYSTORE_BASE64`   | Yes      | Base64-encoded keystore file for signing APK/AAB. |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | No | JSON key of a service account with the `Firebase App Distribution Admin` role. Required when `publish_to_firebase` is `true`. |
+
+### Versioning
+
+The version is generated from the UTC build date and time. For `version_name: '1.0'` built on 19 Dec 2026 at 14:30 UTC:
+
+| Value            | Format                      | Example                |
+|------------------|-----------------------------|------------------------|
+| Version name     | `<version_name>.yyMMdd.HHmm` | `1.0.261219.1430`      |
+| Version code     | `yy` + day of year + `HHmm` | `263531430`            |
+| Stable tag       | `v<version name>`           | `v1.0.261219.1430`     |
+| Pre-release tag  | `v<version name>-pre`       | `v1.0.261219.1430-pre` |
+
+A later build always gets a higher version code, whichever workflow file started it, so Android accepts it as an update. Builds of the same app started in the same minute can get the same version.
+
+> ⚠️ Once a build with this version code is installed or published, you cannot go back to smaller version codes.
 
 ### Usage Example
 
