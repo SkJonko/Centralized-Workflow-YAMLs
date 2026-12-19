@@ -139,7 +139,11 @@ jobs:
           echo "VERSION_DISPLAY=${versionDisplay}" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${versionCode}" >> "$GITHUB_ENV"
 
+      # AssemblyVersion/FileVersion are set explicitly because the Android SDK otherwise copies
+      # ApplicationDisplayVersion into them, and .NET allows at most 65534 per part (yyMMdd is higher).
       - name: Build signed APK
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
         run: |
           # Verify keystore file exists
           if [ ! -f myapp.keystore ]; then
@@ -157,6 +161,8 @@ jobs:
             -c Release \
             -p:ApplicationDisplayVersion="${VERSION_DISPLAY}" \
             -p:ApplicationVersion="${VERSION_CODE}" \
+            -p:AssemblyVersion="${VERSION_NAME}" \
+            -p:FileVersion="${VERSION_NAME}" \
             -p:AndroidKeyStore=true \
             -p:AndroidSigningKeyStore="$KEYSTORE_PATH" \
             -p:AndroidSigningKeyAlias="${{ secrets.KEY_ALIAS }}" \
