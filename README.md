@@ -83,6 +83,7 @@ The **android-release.yaml** workflow is a reusable GitHub Actions template for 
 | `project_path`   | string  | Yes      | `src/myApp/myApp.csproj` | Path to the MAUI project file.                   |
 | `version_name`   | string  | Yes      | `1.0`                    | Version prefix (e.g., 1.0). The build date and time are appended, see [Versioning](#versioning). |
 | `release_title`  | string  | Yes      | `MyApp Release`          | Title/name of the release.                       |
+| `release_notes`  | string  | No       |                          | What changed, for testers. Firebase shows it under the version line (cut at 15,000 characters); the GitHub release shows it above the generated notes. Multi-line text is fine. |
 | `create_github_release` | boolean | No | `true`                  | `true` creates a stable GitHub release, `false` creates a GitHub pre-release tagged `v<version>-pre`. The APK/AAB are attached in both cases. |
 | `publish_to_firebase` | boolean | No   | `false`                  | Also publish the APK to Firebase App Distribution, in addition to the GitHub release/pre-release. |
 | `firebase_app_id` | string | No        |                          | Firebase App ID. Required when `publish_to_firebase` is `true`. |
@@ -138,6 +139,7 @@ jobs:
       publish_to_firebase: true
       firebase_app_id: '1:1234567890:android:abc123'
       firebase_groups: 'testers'
+      release_notes: ${{ github.event.inputs.release_notes || github.event.pull_request.body }}
       dotnet_version: '10.0.x'
     secrets:
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
